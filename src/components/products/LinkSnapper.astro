@@ -1,0 +1,78 @@
+---
+const trackers = [
+  { text: '?utm_source=mail', x: -8, turn: -9 },
+  { text: '&fbclid=IwAR2x9Kq', x: 34, turn: 11 },
+  { text: '&gclid=Cj0KCQ', x: 20, turn: -6 },
+  { text: '&ref=share', x: 70, turn: 14 },
+  { text: '&si=8fQ2', x: 110, turn: -17 },
+];
+---
+
+<div class="stage" data-stage="link-snapper">
+  <p>
+    <b>shop.example/red-shoes</b><br />{
+      trackers.map(({ text, x, turn }, i) => <span aria-hidden="true" style={`--wait:${i * 0.35}s;--x:${x}px;--turn:${turn}deg`}>{text}</span>)
+    }
+  </p>
+</div>
+
+<script>
+  import { stage } from '../../scripts/stage';
+  stage('link-snapper');
+</script>
+
+<style>
+  .stage {
+    height: 380px;
+    background: #ad1f50 radial-gradient(#c93e6c 1.6px, transparent 2px) 0 0/22px 22px;
+  }
+  p {
+    position: absolute;
+    inset: 62px 44px auto;
+    font-size: clamp(27px, 5vw, 46px);
+    font-weight: 560;
+    letter-spacing: -0.045em;
+    line-height: 1.24;
+    overflow-wrap: anywhere;
+  }
+  b {
+    margin-left: -13px;
+    padding: 3px 13px 5px;
+    border-radius: 12px;
+    background: #fbc02d;
+    color: #2b0713;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  span {
+    display: inline-block;
+    color: #ffc4d3;
+    animation: fall 7.5s var(--wait) infinite cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  @keyframes fall {
+    0%,
+    30% {
+      opacity: 1;
+      transform: none;
+    }
+    48%,
+    90% {
+      opacity: 1;
+      transform: translate(var(--x), 420px) rotate(var(--turn));
+    }
+    91% {
+      opacity: 0;
+      transform: none;
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (max-width: 720px) {
+    p {
+      inset: 36px 14px auto 28px;
+      font-size: 25px;
+    }
+  }
+</style>

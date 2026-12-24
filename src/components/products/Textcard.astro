@@ -1,0 +1,83 @@
+---
+/** The same words in five of Textcard's looks. */
+const looks = [
+  { background: 'linear-gradient(#2f59cc 1px, transparent 1px) 0 0/22px 22px, #1c46b8', color: '#fff', font: 'ui-monospace, Menlo, monospace' },
+  { background: 'linear-gradient(135deg, #ffd9c2, #ffb7a1)', color: '#3a1a12', font: 'inherit' },
+  { background: 'linear-gradient(150deg, #14535c, #0b2a33)', color: '#f1efe2', font: "'Hedvig Letters Serif', serif" },
+  { background: '#5a101c', color: '#ffd9c9', font: "'Hedvig Letters Serif', serif" },
+  { background: '#fffdf6', color: '#191813', font: 'inherit' },
+];
+const rest = [0, 1, 2, -2, -1];
+---
+
+<div class="stage" data-stage="textcard">
+  {
+    looks.map((look, i) => (
+      <p aria-hidden={i > 0} style={`background:${look.background};color:${look.color};font-family:${look.font};--at:${rest[i]};--off:${Math.abs(rest[i])}`}>
+        It was a missing comma. Three hours. One comma.
+      </p>
+    ))
+  }
+</div>
+
+<script>
+  import { loop, stage, wait } from '../../scripts/stage';
+
+  const scene = stage('textcard');
+  const cards = [...scene.querySelectorAll('p')];
+  const places = [0, 1, 2, -2, -1];
+  let turn = 0;
+
+  loop(scene, async () => {
+    await wait(1900);
+    turn += 1;
+    cards.forEach((card, i) => {
+      const at = places[(i + turn) % places.length];
+      card.style.setProperty('--at', String(at));
+      card.style.setProperty('--off', String(Math.abs(at)));
+    });
+  });
+</script>
+
+<style>
+  .stage {
+    --spread: 122px;
+    height: 380px;
+    background:
+      linear-gradient(#f7cb57 1.5px, transparent 1.5px) 0 0/38px 38px,
+      linear-gradient(90deg, #f7cb57 1.5px, transparent 1.5px) 0 0/38px 38px,
+      #f0b92d;
+  }
+  p {
+    position: absolute;
+    z-index: calc(5 - var(--off));
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: end;
+    width: 330px;
+    height: 226px;
+    margin: -118px 0 0 -165px;
+    padding: 28px;
+    border-radius: 20px;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    transform: translate(calc(var(--at) * var(--spread)), calc(var(--off) * 17px)) rotate(calc(var(--at) * 6.5deg)) scale(calc(1 - var(--off) * 0.09));
+    box-shadow: 0 22px 44px rgb(80 45 0 / 0.38);
+    transition: transform 0.8s var(--ease);
+  }
+  @media (max-width: 720px) {
+    .stage {
+      --spread: 67px;
+    }
+    p {
+      width: 236px;
+      height: 180px;
+      margin: -96px 0 0 -118px;
+      padding: 20px;
+      font-size: 23px;
+    }
+  }
+</style>

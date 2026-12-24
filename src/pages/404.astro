@@ -1,0 +1,27 @@
+---
+import Layout from '../components/Layout.astro';
+---
+
+<Layout title="Page not found" noindex>
+  <main>
+    <h1>Nothing lives here.</h1>
+    <p>This page moved, or the link has a typo.</p>
+    <a class="button" href="/">Go to the home page</a>
+  </main>
+</Layout>
+
+<style>
+  main {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    min-height: 100dvh;
+    padding: 24px;
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(2.375rem, 7vw, 4.375rem);
+    line-height: 1;
+  }
+</style>

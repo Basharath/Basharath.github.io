@@ -1,0 +1,117 @@
+---
+import portrait from '../assets/portrait.webp';
+---
+
+<canvas width="1760" height="880" data-portrait={portrait.src} role="img" aria-label="Portrait of Basharath drawn in dots of light"></canvas>
+
+<script>
+  import { animate, calm } from '../scripts/stage';
+
+  type Colour = [number, number, number];
+  const SPACING = 11.5;
+  const SHADES = 8;
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-portrait]')!;
+  const context = canvas.getContext('2d')!;
+  const { width, height } = canvas;
+
+  const mix = (a: Colour, b: Colour, k: number): Colour => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (colour: Colour) => `rgb(${colour.map(Math.round).join(' ')})`;
+  const ivory: Colour = [250, 238, 210];
+  const face = Array.from({ length: SHADES }, (_, i) => {
+    const k = i / (SHADES - 1);
+    return css(k < 0.55 ? mix([150, 143, 126], ivory, k / 0.55) : mix(ivory, [255, 168, 38], (k - 0.55) / 0.45));
+  });
+  const wall = Array.from({ length: SHADES }, (_, i) => css(mix([38, 37, 31], [150, 98, 26], i / (SHADES - 1))));
+
+  async function sample(url: string) {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const columns = Math.floor(width / SPACING);
+    const rows = Math.floor(height / SPACING);
+    const small = document.createElement('canvas');
+    small.width = columns;
+    small.height = rows;
+    const paint = small.getContext('2d')!;
+    const tall = rows * 1.13;
+    const wide = (tall * image.width) / image.height;
+    paint.drawImage(image, columns * 0.5 - wide * 0.56, rows * 0.03, wide, tall);
+    const { data } = paint.getImageData(0, 0, columns, rows);
+    return Array.from({ length: columns * rows }, (_, n) => {
+      const [red, green, blue, alpha] = data.subarray(n * 4, n * 4 + 4);
+      const light = (red * 0.3 + green * 0.59 + blue * 0.11) / 255;
+      return {
+        x: (n % columns) * SPACING + SPACING / 2,
+        y: Math.floor(n / columns) * SPACING + SPACING / 2,
+        person: alpha > 102,
+        light: Math.min(1, Math.max(0, (light - 0.13) * 1.75)),
+        dx: 0,
+        dy: 0,
+        vx: 0,
+        vy: 0,
+      };
+    });
+  }
+
+  const dots = await sample(canvas.dataset.portrait!);
+  let pointer: { x: number; y: number } | null = null;
+  const lamp = { x: width * 0.7, y: height * 0.3 };
+
+  canvas.addEventListener('pointermove', (event) => {
+    const box = canvas.getBoundingClientRect();
+    pointer = { x: ((event.clientX - box.left) * width) / box.width, y: ((event.clientY - box.top) * height) / box.height };
+  });
+  canvas.addEventListener('pointerleave', () => (pointer = null));
+
+  animate(canvas, (t) => {
+    const target = pointer ?? { x: width * (0.5 + 0.27 * Math.cos(t * 0.42)), y: height * (0.42 + 0.3 * Math.sin(t * 0.6)) };
+    lamp.x += (target.x - lamp.x) * (calm ? 1 : 0.07);
+    lamp.y += (target.y - lamp.y) * (calm ? 1 : 0.07);
+    const intro = Math.min(1, t / 1.5);
+    const faces = face.map(() => new Path2D());
+    const walls = wall.map(() => new Path2D());
+
+    for (const dot of dots) {
+      if (pointer) {
+        const ax = dot.x - pointer.x;
+        const ay = dot.y - pointer.y;
+        const far = Math.hypot(ax, ay) || 1;
+        if (far < 118) {
+          const push = (1 - far / 119) * 3.6;
+          dot.vx += (ax / far) * push;
+          dot.vy += (ay / far) * push;
+        }
+      }
+      dot.vx = (dot.vx - dot.dx * 0.07) * 0.84;
+      dot.vy = (dot.vy - dot.dy * 0.07) * 0.84;
+      dot.dx += dot.vx;
+      dot.dy += dot.vy;
+
+      const lit = Math.max(0, 1 - Math.hypot(dot.x - lamp.x, dot.y - lamp.y) / 470);
+      const wave = Math.sin(dot.x * 0.0075 + t * 0.7) + Math.sin(dot.y * 0.012 - t * 0.5 + dot.x * 0.003);
+      const size = dot.person ? 0.9 + dot.light * 4.75 * (0.86 + lit * 0.2) : 0.9 + Math.max(0, wave) * 0.75 + lit * lit * 2.1;
+      const radius = size * Math.max(0, Math.min(1, intro * 2.4 - (Math.hypot(dot.x - width / 2, dot.y - height / 2) / width) * 1.6));
+      if (radius < 0.2) continue;
+      const shade = Math.min(SHADES - 1, Math.floor((dot.person ? 0.32 + lit * 0.95 : lit * 1.1) * SHADES));
+      const path = (dot.person ? faces : walls)[shade];
+      const x = dot.x + dot.dx;
+      const y = dot.y + dot.dy;
+      path.moveTo(x + radius, y);
+      path.arc(x, y, radius, 0, 7);
+    }
+
+    context.clearRect(0, 0, width, height);
+    walls.forEach((path, i) => ((context.fillStyle = wall[i]), context.fill(path)));
+    faces.forEach((path, i) => ((context.fillStyle = face[i]), context.fill(path)));
+  });
+</script>
+
+<style>
+  canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2;
+    touch-action: pan-y;
+  }
+</style>

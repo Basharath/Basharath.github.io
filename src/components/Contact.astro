@@ -1,0 +1,103 @@
+---
+import { profile } from '../data/profile';
+---
+
+<section id="hello">
+  <canvas data-sunrise aria-hidden="true"></canvas>
+  <h2>Bring me the idea.<br />I’ll bring the rest.</h2>
+  <p>Design, code, launch and everything after. If you want something people will love using, let’s build it together.</p>
+  <a class="button" href={`mailto:${profile.email}`}>{profile.email}</a>
+  <ul>
+    {profile.social.map((link) => <li><a href={link.url} rel="me">{link.name}</a></li>)}
+    <li><a href={profile.studio.url}>{profile.studio.name}</a></li>
+  </ul>
+</section>
+
+<script>
+  import { animate } from '../scripts/stage';
+
+  const SPACING = 13;
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-sunrise]')!;
+  const context = canvas.getContext('2d')!;
+
+  animate(canvas, (t) => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (canvas.width !== width * 2 || canvas.height !== height * 2) {
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+    }
+    context.setTransform(2, 0, 0, 2, 0, 0);
+    context.clearRect(0, 0, width, height);
+    for (let r = 0; r * SPACING < height + SPACING; r++) {
+      for (let c = 0; c * SPACING < width + SPACING; c++) {
+        const x = c * SPACING + (r % 2) * (SPACING / 2);
+        const y = r * SPACING;
+        const far = Math.hypot(x - width / 2, (y - height * 1.12) * 1.15);
+        const near = Math.max(0, 1 - far / (height * 1.02));
+        if (!near) continue;
+        const radius = Math.min(6.2, near * near * 7.4 * (0.88 + 0.12 * Math.sin(far * 0.05 - t * 1.6)) + near * 0.8);
+        context.fillStyle = `rgb(${48 + near * 150} ${46 + near * 62} ${38 - near * 18})`;
+        context.beginPath();
+        context.arc(x, y, radius, 0, 7);
+        context.fill();
+      }
+    }
+  });
+</script>
+
+<style>
+  section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 92px var(--pad) 40px;
+    text-align: center;
+  }
+  canvas {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  h2 {
+    font-size: clamp(2.375rem, 7.4vw, 4.375rem);
+    letter-spacing: -0.055em;
+    line-height: 0.99;
+  }
+  p {
+    max-width: 29em;
+    margin: 20px auto 28px;
+    color: #d3d0c4;
+    font-size: 1.125rem;
+    text-wrap: balance;
+  }
+  .button {
+    padding: 15px 24px;
+    border-radius: 13px;
+    background: var(--accent);
+    font-size: 1.125rem;
+  }
+  .button:hover {
+    background: var(--ink);
+  }
+  ul {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    width: max-content;
+    margin: 84px auto 0;
+    padding: 5px;
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  li a {
+    display: block;
+    padding: 6px 13px;
+  }
+  li a:hover {
+    color: var(--accent);
+  }
+</style>

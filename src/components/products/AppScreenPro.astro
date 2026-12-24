@@ -1,0 +1,141 @@
+---
+import { Image } from 'astro:assets';
+import { preset } from '../../data/presets';
+
+/** Seven columns of real presets, drifting past each other. */
+const columns = [
+  ['forest-split-1', 'velocity-sport-1', 'coral-breeze-1', 'tide-split-2'],
+  ['playground-pop-1', 'ledger-mono-2', 'wander-route-1', 'acid-lime-2'],
+  ['editorial-serif-1', 'midnight-spotlight-2', 'forest-split-2', 'sunbeam-sparkle-1'],
+  ['tide-split-1', 'acid-lime-1', 'velocity-sport-2', 'coral-breeze-2'],
+  ['highlighter-notes-1', 'soft-fiber-mint-1', 'editorial-serif-4', 'playground-pop-3'],
+  ['wander-route-3', 'forest-split-4', 'midnight-spotlight-4', 'ledger-mono-1'],
+  ['velocity-sport-4', 'sunbeam-sparkle-4', 'tide-split-4', 'acid-lime-3'],
+];
+const pace = [64, 78, 70, 84, 66, 80, 72];
+---
+
+<div class="stage" data-stage="appscreenpro">
+  <div class="wall">
+    {
+      columns.map((names, i) => (
+        <div>
+          <div style={`--time:${pace[i]}s;--from:-${i * 9}s`}>
+            {[...names, ...names].map((name) => (
+              <Image src={preset(name)} width={344} alt="" />
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <div class="export" aria-hidden="true">
+    <span>iPhone</span><span>iPad</span><span>Google Play</span><b>Download ZIP</b>
+  </div>
+</div>
+
+<script>
+  import { stage } from '../../scripts/stage';
+  stage('appscreenpro');
+</script>
+
+<style>
+  .stage {
+    height: 560px;
+    background: #1f1840;
+  }
+  .stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#1f1840, transparent 17%, transparent 72%, #1f1840);
+    pointer-events: none;
+  }
+  .wall {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    gap: 18px;
+    transform: translate(-50%, -50%) perspective(1700px) rotateX(24deg) rotateZ(-15deg) scale(1.06);
+  }
+  .wall > div {
+    width: 172px;
+    height: 1150px;
+  }
+  .wall > div > div {
+    display: grid;
+    gap: 18px;
+    animation: rise var(--time) var(--from) linear infinite;
+  }
+  .wall > div:nth-child(even) > div {
+    animation-direction: reverse;
+  }
+  @keyframes rise {
+    to {
+      transform: translateY(calc(-50% - 9px));
+    }
+  }
+  img {
+    width: 172px;
+    height: 373px;
+    border-radius: 19px;
+    background: #2c2358;
+    box-shadow: 0 14px 26px rgb(10 5 35 / 0.5);
+  }
+  .export {
+    position: absolute;
+    z-index: 2;
+    bottom: 30px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 13px 14px 13px 22px;
+    border-radius: 17px;
+    background: #f4f2fb;
+    color: #1f1840;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    box-shadow: 0 22px 50px rgb(10 5 35 / 0.6);
+    translate: -50% 0;
+  }
+  .export span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .export span::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 9px;
+    background: #1f9d62;
+  }
+  .export b {
+    padding: 10px 15px;
+    border-radius: 10px;
+    background: #5946b2;
+    color: #fff;
+    font-weight: 600;
+  }
+  @media (max-width: 720px) {
+    .stage {
+      height: 460px;
+    }
+    .wall {
+      scale: 0.78;
+    }
+    .export {
+      gap: 10px;
+      padding: 9px 9px 9px 14px;
+      font-size: 0.75rem;
+    }
+    .export span {
+      gap: 5px;
+    }
+    .export b {
+      padding: 9px 11px;
+    }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+/** What shipped and what was written most recently. Refreshed every day before the site is built. */
+import { live } from '../data/live';
+import { byId, type WorkId } from '../data/work';
+import { longDate } from '../lib/ago';
+
+const releases = Object.entries(live.releases)
+  .map(([id, release]) => ({ ...release, item: byId(id as WorkId) }))
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 4);
+const short = (day: string) => longDate(day).split(' ').slice(0, 2).map((part) => part.slice(0, 3)).join(' ');
+---
+
+<div class="row latest" id="writing">
+  <section>
+    <h2 class="title">Just shipped</h2>
+    {
+      releases.map(({ item, version, date }) => (
+        <a href={item.id === 'sincewhen' ? item.url : `${item.url}/changelog`}>
+          <span>{item.name} {version}</span>
+          <time datetime={date}>{short(date)}</time>
+        </a>
+      ))
+    }
+  </section>
+  <section>
+    <h2 class="title">Just written</h2>
+    {
+      live.posts.slice(0, 4).map((post) => (
+        <a href={post.url}>
+          <span title={post.title}>{post.title}</span>
+          <time datetime={post.date}>{short(post.date)}</time>
+        </a>
+      ))
+    }
+  </section>
+</div>
+
+<style>
+  .latest {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  section {
+    min-width: 0;
+  }
+  section + section {
+    border-left: 1px solid var(--line);
+  }
+  .title {
+    padding-bottom: 10px;
+  }
+  a {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 13px var(--pad);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  a:last-child {
+    border: 0;
+  }
+  a:hover {
+    color: var(--accent);
+  }
+  a:focus-visible {
+    outline-offset: -3px;
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  time {
+    flex: none;
+    color: var(--muted);
+  }
+  @media (max-width: 720px) {
+    .latest {
+      grid-template-columns: 1fr;
+    }
+    section + section {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+  }
+</style>

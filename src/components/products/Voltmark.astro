@@ -1,0 +1,269 @@
+---
+import mascot from '../../assets/volt-mascot.svg?url';
+
+const typed = 'bannana bred';
+const results = [
+  { emoji: '🍌', title: 'The only banana bread recipe you need', folder: 'Recipes' },
+  { emoji: '🍫', title: 'Banana bread, but with chocolate', folder: 'Read later' },
+  { emoji: '🥄', title: 'Why your banana bread is dry', folder: 'Recipes' },
+];
+---
+
+<div class="stage" data-stage="voltmark">
+  <img class="mascot" src={mascot} width="270" height="260" alt="" loading="lazy" />
+  <div class="search">
+    <p class="query">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#737961" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"></circle>
+        <path d="m18.5 18.5 6 6"></path>
+      </svg>
+      <span data-typed={typed}>{typed}</span>
+    </p>
+    <ul class="found">
+      {
+        results.map(({ emoji, title, folder }) => (
+          <li>
+            <i aria-hidden="true">{emoji}</i>
+            <span>
+              <b>{title}</b>
+              {folder}
+            </span>
+            <kbd aria-hidden="true">Open ↵</kbd>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>K</kbd></div>
+</div>
+
+<script>
+  import { loop, stage, wait } from '../../scripts/stage';
+
+  const scene = stage('voltmark');
+  const query = scene.querySelector<HTMLElement>('[data-typed]')!;
+  const list = scene.querySelector('ul')!;
+  const keys = [...scene.querySelectorAll('.keys kbd')];
+  const text = query.dataset.typed!;
+
+  loop(scene, async () => {
+    query.textContent = '';
+    list.classList.remove('found');
+    for (const key of keys) {
+      key.classList.add('down');
+      await wait(110);
+    }
+    await wait(150);
+    keys.forEach((key) => key.classList.remove('down'));
+    await wait(350);
+    for (let i = 1; i <= text.length; i++) {
+      query.textContent = text.slice(0, i);
+      if (i === 5) list.classList.add('found');
+      await wait(75 + Math.random() * 70);
+    }
+    await wait(5200);
+  });
+</script>
+
+<style>
+  .stage {
+    background: #c6f432;
+    color: #14190a;
+  }
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: 0 -92px -104px 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='104'%3E%3Cpath d='M14 14h28v42L28 45 14 56zM60 66h28v42L74 97 60 108zM60-38h28V4L74-7 60 4z' fill='none' stroke='%239bc21e' stroke-opacity='.75' stroke-width='2'/%3E%3C/svg%3E");
+    animation: drift 26s linear infinite;
+  }
+  @keyframes drift {
+    to {
+      transform: translate(-92px, -104px);
+    }
+  }
+  .mascot {
+    position: absolute;
+    left: calc(50% + 150px);
+    width: 150px;
+    height: auto;
+    transform-origin: 50% 100%;
+    animation: wave 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes wave {
+    from {
+      rotate: -4deg;
+    }
+    to {
+      rotate: 5deg;
+    }
+  }
+  .search {
+    position: absolute;
+    top: 112px;
+    left: 50%;
+    width: min(610px, 88%);
+    overflow: hidden;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow:
+      0 34px 70px rgb(50 70 0 / 0.4),
+      0 0 0 1px rgb(20 30 0 / 0.08);
+    translate: -50% 0;
+  }
+  .query {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 74px;
+    padding: 0 24px;
+    border-bottom: 1px solid #e7e9df;
+    font-size: 28px;
+    letter-spacing: -0.025em;
+  }
+  .query svg {
+    flex: none;
+  }
+  .query span {
+    min-height: 1.3em;
+    padding-right: 3px;
+    border-right: 2.5px solid #14190a;
+    line-height: 1.3;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      border-color: transparent;
+    }
+  }
+  ul {
+    padding: 9px;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 13px;
+    border-radius: 13px;
+    opacity: 0;
+    transform: translateY(9px);
+    transition: 0.35s var(--ease);
+  }
+  .found li {
+    opacity: 1;
+    transform: none;
+  }
+  li:nth-child(1) {
+    background: #eefbc4;
+  }
+  li:nth-child(2) {
+    transition-delay: 0.07s;
+  }
+  li:nth-child(3) {
+    transition-delay: 0.14s;
+  }
+  li i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #f1f2ea;
+    font-size: 22px;
+    font-style: normal;
+  }
+  li span {
+    color: #5f6553;
+    font-size: 0.875rem;
+  }
+  li b {
+    display: block;
+    color: #14190a;
+    font-size: 1.03rem;
+    font-weight: 620;
+    letter-spacing: -0.015em;
+  }
+  li kbd {
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #14190a;
+    color: #d8ff4a;
+    font: 600 13px 'Geist Variable', sans-serif;
+  }
+  li:not(:first-child) kbd {
+    display: none;
+  }
+  .keys {
+    position: absolute;
+    top: 422px;
+    left: 50%;
+    display: flex;
+    gap: 13px;
+    translate: -50% 0;
+  }
+  .keys kbd {
+    display: grid;
+    place-items: center;
+    width: 92px;
+    height: 84px;
+    border-radius: 19px;
+    background: linear-gradient(#30372a, #1b2015);
+    color: #f3f7e4;
+    font: 560 33px 'Geist Variable', system-ui;
+    box-shadow:
+      inset 0 2px 0 #59624c,
+      inset 0 -9px 0 #0d1108,
+      0 16px 22px rgb(50 70 0 / 0.38);
+    transition: transform 0.12s;
+  }
+  .keys kbd:last-child {
+    background: linear-gradient(#fff, #eceee3);
+    color: #14190a;
+    box-shadow:
+      inset 0 2px 0 #fff,
+      inset 0 -9px 0 #c4c9b3,
+      0 16px 22px rgb(50 70 0 / 0.38);
+  }
+  .keys .down {
+    transform: translateY(7px);
+  }
+  @media (max-width: 720px) {
+    .stage {
+      height: 470px;
+    }
+    .mascot {
+      top: 18px;
+      right: 12px;
+      left: auto;
+      width: 128px;
+    }
+    .search {
+      width: 92%;
+    }
+    .query {
+      gap: 10px;
+      height: 62px;
+      padding: 0 16px;
+      font-size: 22px;
+    }
+    li {
+      gap: 11px;
+      padding: 9px;
+    }
+    li b {
+      font-size: 0.9375rem;
+      line-height: 1.3;
+    }
+    li:nth-child(3),
+    li kbd {
+      display: none;
+    }
+    .keys {
+      top: 404px;
+    }
+    .keys kbd {
+      width: 80px;
+    }
+  }
+</style>

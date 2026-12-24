@@ -1,0 +1,126 @@
+---
+import Contact from '../components/Contact.astro';
+import Latest from '../components/Latest.astro';
+import Layout from '../components/Layout.astro';
+import LittleThings from '../components/LittleThings.astro';
+import Portrait from '../components/Portrait.astro';
+import Product from '../components/Product.astro';
+import Search from '../components/Search.astro';
+import AppScreenPro from '../components/products/AppScreenPro.astro';
+import CopyTextEasily from '../components/products/CopyTextEasily.astro';
+import FormEasy from '../components/products/FormEasy.astro';
+import LinkSnapper from '../components/products/LinkSnapper.astro';
+import MakeChromePlugin from '../components/products/MakeChromePlugin.astro';
+import PDFJar from '../components/products/PDFJar.astro';
+import SinceWhen from '../components/products/SinceWhen.astro';
+import Textcard from '../components/products/Textcard.astro';
+import Voltmark from '../components/products/Voltmark.astro';
+import { work, type WorkId } from '../data/work';
+
+const scenes: Record<WorkId, typeof SinceWhen> = {
+  sincewhen: SinceWhen,
+  'copy-text-easily': CopyTextEasily,
+  voltmark: Voltmark,
+  appscreenpro: AppScreenPro,
+  'link-snapper': LinkSnapper,
+  textcard: Textcard,
+  formeasy: FormEasy,
+  pdfjar: PDFJar,
+  'make-chrome-plugin': MakeChromePlugin,
+};
+---
+
+<Layout title="Basharath: apps that remember, retype and search for you">
+  <canvas class="contours" data-contours aria-hidden="true"></canvas>
+  <div class="column">
+    <nav class="row" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#writing">Writing</a>
+      <a href="/night/">Night walk</a>
+      <button type="button" data-open-search hidden>Search</button>
+      <a href="#hello">Say hello</a>
+    </nav>
+    <main>
+      <div class="row"><Portrait /></div>
+      <div class="row intro">
+        <h1>You have better things to do than <em>remember, retype and search</em>. I build apps for that.</h1>
+        <p>I’m Basharath. I design, build and run every one of them myself, from the first sketch to the support inbox: iPhone apps, Chrome extensions and web products.</p>
+      </div>
+      <div class="row gap"></div>
+      <h2 class="row title" id="work">What I’ve built</h2>
+      <div class="row">
+        {
+          work.map((item, i) => {
+            const Scene = scenes[item.id];
+            return (
+              <Product item={item} open={i === 0}>
+                <Scene />
+              </Product>
+            );
+          })
+        }
+      </div>
+      <div class="row gap"></div>
+      <Latest />
+      <LittleThings />
+      <Contact />
+    </main>
+  </div>
+  <Search />
+</Layout>
+
+<script>
+  import '../scripts/contours';
+</script>
+
+<style>
+  .contours {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .column {
+    width: min(880px, 100% - 28px);
+    margin: auto;
+    border-inline: 1px solid var(--line);
+    background: rgb(15 15 13 / 0.9);
+  }
+  nav {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 28px;
+    padding: 17px;
+  }
+  nav > :hover {
+    color: var(--accent);
+  }
+  .intro {
+    padding: 24px var(--pad) 28px;
+  }
+  h1 {
+    font-size: clamp(1.9375rem, 5.5vw, 3.25rem);
+    letter-spacing: -0.045em;
+    line-height: 1.06;
+  }
+  em {
+    color: var(--accent);
+    font-style: normal;
+  }
+  .intro p {
+    max-width: 36em;
+    margin-top: 16px;
+    font-size: 1.125rem;
+  }
+  @media (max-width: 480px) {
+    nav {
+      justify-content: space-between;
+      gap: 0;
+      padding-inline: var(--pad);
+      font-size: clamp(0.8125rem, 3.7vw, 0.9375rem);
+      white-space: nowrap;
+    }
+  }
+</style>

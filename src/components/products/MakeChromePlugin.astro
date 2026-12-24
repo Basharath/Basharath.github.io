@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import { icon } from '../../data/icons';
+---
+
+<div class="stage" data-stage="make-chrome-plugin">
+  <div class="browser">
+    <div class="toolbar">
+      <em></em>
+      {(['copy-text-easily', 'voltmark', 'link-snapper'] as const).map((id) => <Image src={icon(id)} alt="" width={60} height={60} />)}
+      <span aria-hidden="true">+</span>
+    </div>
+    <div class="page"><i></i><i></i><i></i><i></i></div>
+    <div class="popup">
+      <b>Your extension here</b>
+      <p>Does the boring part</p>
+      <p>Fits how your team works</p>
+      <p>Live in the Web Store</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { stage } from '../../scripts/stage';
+  stage('make-chrome-plugin');
+</script>
+
+<style>
+  .stage {
+    height: 380px;
+    background: radial-gradient(#334155 1.5px, transparent 1.9px) 0 0/20px 20px #0f172a;
+    color: #0f172a;
+  }
+  .browser {
+    position: absolute;
+    inset: 46px 44px auto;
+    height: 380px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 26px 54px rgb(0 0 0 / 0.45);
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 58px;
+    padding: 0 18px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f1f5f9;
+  }
+  .toolbar em {
+    flex: 1;
+    height: 32px;
+    border: 1px solid #e2e8f0;
+    border-radius: 99px;
+    background: #fff;
+  }
+  .toolbar img {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+  }
+  .toolbar span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 2px dashed #ea580c;
+    border-radius: 10px;
+    color: #c2410c;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+    animation: ring 1.8s infinite;
+  }
+  @keyframes ring {
+    50% {
+      box-shadow: 0 0 0 7px rgb(249 115 22 / 0.2);
+    }
+  }
+  .page {
+    width: 50%;
+    padding: 34px 28px;
+  }
+  .page i {
+    display: block;
+    height: 13px;
+    margin-bottom: 14px;
+    border-radius: 9px;
+    background: #e2e8f0;
+  }
+  .page i:nth-child(2) {
+    width: 82%;
+  }
+  .page i:nth-child(4) {
+    width: 54%;
+  }
+  .popup {
+    position: absolute;
+    top: 70px;
+    right: 18px;
+    width: 300px;
+    padding: 20px;
+    border-radius: 17px;
+    background: #f97316;
+    color: #1c0a00;
+    box-shadow: 0 20px 40px rgb(15 23 42 / 0.3);
+  }
+  .popup b {
+    display: block;
+    margin-bottom: 11px;
+    font-size: 20px;
+    font-weight: 640;
+    letter-spacing: -0.025em;
+  }
+  .popup p {
+    margin-top: 7px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #fff7ed;
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 720px) {
+    .browser {
+      inset-inline: 14px;
+    }
+    .toolbar {
+      padding: 0 10px;
+    }
+    .popup {
+      right: 10px;
+      width: 236px;
+    }
+  }
+</style>

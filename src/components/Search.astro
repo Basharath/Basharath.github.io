@@ -1,0 +1,175 @@
+---
+/** Find anything on the page with ⌘K or Ctrl K: a nod to Voltmark. */
+import { littleThings } from '../data/little-things';
+import { live } from '../data/live';
+import { profile } from '../data/profile';
+import { past, work } from '../data/work';
+
+const entries = [
+  ...work.map((item) => ({ name: item.name, note: item.kind, url: item.url, words: `${item.summary} ${item.headline} ${item.body}` })),
+  ...live.posts.map((post) => ({ name: post.title, note: 'Article', url: post.url, words: '' })),
+  ...past.map((item) => ({ name: item.name, note: item.status, url: item.url, words: item.line })),
+  ...littleThings.flatMap(({ group, items }) => items.map((item) => ({ ...item, note: group, words: '' }))),
+  ...profile.social.map((link) => ({ ...link, note: 'Profile', words: 'contact social' })),
+];
+---
+
+<dialog data-search aria-label="Find anything">
+  <input
+    type="text"
+    role="combobox"
+    aria-expanded="true"
+    aria-controls="search-results"
+    aria-autocomplete="list"
+    aria-label="Search products, tools and articles"
+    placeholder="Try “bookmark”, “pdf” or “webp”"
+    autocomplete="off"
+    spellcheck="false"
+  />
+  <ul id="search-results" role="listbox" aria-label="Results">
+    {
+      entries.map((entry, i) => (
+        <li role="option" id={`result-${i}`} aria-selected="false" data-words={`${entry.name} ${entry.note} ${entry.words}`.toLowerCase()}>
+          <a href={entry.url} tabindex="-1">
+            <span>{entry.name}</span>
+            <span class="note">{entry.note}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="empty" role="status" hidden>Nothing by that name. Try a shorter word.</p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search]')!;
+  const input = dialog.querySelector('input')!;
+  const empty = dialog.querySelector<HTMLElement>('.empty')!;
+  const options = [...dialog.querySelectorAll<HTMLElement>('[role=option]')];
+  let shown = options;
+  let selected = 0;
+
+  const select = (index: number) => {
+    selected = shown.length ? (index + shown.length) % shown.length : 0;
+    options.forEach((option) => option.setAttribute('aria-selected', String(option === shown[selected])));
+    const current = shown[selected];
+    if (current) {
+      input.setAttribute('aria-activedescendant', current.id);
+      current.scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  };
+
+  const filter = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    shown = options.filter((option) => {
+      const match = words.every((word) => option.dataset.words!.includes(word));
+      option.hidden = !match;
+      return match;
+    });
+    empty.hidden = shown.length > 0;
+    select(0);
+  };
+
+  const open = () => {
+    if (dialog.open) return;
+    input.value = '';
+    dialog.showModal();
+    filter();
+  };
+
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    if (event.key === 'ArrowDown') select(selected + 1);
+    else if (event.key === 'ArrowUp') select(selected - 1);
+    else if (event.key === 'Enter') shown[selected]?.querySelector('a')?.click();
+    else return;
+    event.preventDefault();
+  });
+  options.forEach((option) => option.addEventListener('pointermove', () => {
+    if (option !== shown[selected]) select(shown.indexOf(option));
+  }));
+  // A click on the dialog itself, not its contents, is a click on the backdrop.
+  dialog.addEventListener('click', (event) => event.target === dialog && dialog.close());
+
+  addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+    event.preventDefault();
+    dialog.open ? dialog.close() : open();
+  });
+
+  for (const button of document.querySelectorAll<HTMLElement>('[data-open-search]')) {
+    button.hidden = false;
+    button.addEventListener('click', open);
+  }
+</script>
+
+<style>
+  dialog {
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: min(30rem, 70dvh);
+    margin: 12dvh auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--paper);
+    color: var(--body);
+    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.25);
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  dialog::backdrop {
+    background: rgb(10 11 12 / 0.45);
+  }
+  input {
+    flex: none;
+    width: 100%;
+    padding: 1.1rem 1.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.125rem;
+    outline: none;
+  }
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  ul {
+    padding: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+  }
+  a span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .note {
+    flex: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  [aria-selected='true'] a {
+    background: var(--quiet);
+    color: var(--ink);
+  }
+  .empty {
+    padding: 0.75rem 1.25rem 1.25rem;
+  }
+</style>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 260">
+  <!-- "Volt", Voltmark's mascot: the logo's lime bookmark with a face, waving, holding a magnifier.
+       A light sticker halo behind the figure keeps the ink outline readable on dark backgrounds. -->
+  <g stroke-linecap="round" stroke-linejoin="round" transform="translate(4 6)">
+    <!-- halo -->
+    <g fill="#F5F5F0" stroke="#F5F5F0" stroke-width="22">
+      <path d="M60 130 C40 122 28 106 24 86" fill="none"/>
+      <circle cx="23" cy="80" r="11"/>
+      <path d="M78 18h104a16 16 0 0 1 16 16v196l-68-40-68 40V34a16 16 0 0 1 16-16z"/>
+      <path d="M196 140 C206 136 212 130 214 122" fill="none"/>
+      <path d="M216 112l-10 14" fill="none"/>
+      <circle cx="230" cy="88" r="25"/>
+    </g>
+    <g stroke="#121214">
+      <!-- waving arm -->
+      <path d="M60 130 C40 122 28 106 24 86" fill="none" stroke-width="10"/>
+      <circle cx="23" cy="80" r="11" fill="#C6F432" stroke-width="7"/>
+      <!-- body: the bookmark -->
+      <path d="M78 18h104a16 16 0 0 1 16 16v196l-68-40-68 40V34a16 16 0 0 1 16-16z" fill="#C6F432" stroke-width="9"/>
+      <path d="M80 42v112" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="7"/>
+      <!-- eyes -->
+      <ellipse cx="108" cy="86" rx="11" ry="14" fill="#121214" stroke="none"/>
+      <ellipse cx="152" cy="86" rx="11" ry="14" fill="#121214" stroke="none"/>
+      <circle cx="112" cy="80" r="4" fill="#FFFFFF" stroke="none"/>
+      <circle cx="156" cy="80" r="4" fill="#FFFFFF" stroke="none"/>
+      <!-- cheeks -->
+      <ellipse cx="94" cy="110" rx="8" ry="5" fill="#9BC21E" stroke="none"/>
+      <ellipse cx="166" cy="110" rx="8" ry="5" fill="#9BC21E" stroke="none"/>
+      <!-- grin -->
+      <path d="M112 112q18 18 36 0" fill="#121214" stroke-width="6"/>
+      <!-- magnifier: handle, lens, glint -->
+      <path d="M216 112l-10 14" fill="none" stroke-width="12"/>
+      <circle cx="230" cy="88" r="25" fill="#FFFFFF" stroke-width="9"/>
+      <path d="M217 80a15 15 0 0 1 11-9" fill="none" stroke="#C6F432" stroke-width="5"/>
+      <!-- arm and hand holding the handle -->
+      <path d="M196 140 C206 136 212 130 214 122" fill="none" stroke-width="10"/>
+      <circle cx="207" cy="124" r="10" fill="#C6F432" stroke-width="7"/>
+    </g>
+  </g>
+</svg>

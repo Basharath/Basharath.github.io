@@ -1,0 +1,100 @@
+---
+const files = [
+  { name: 'Tax return', colour: '#c9341f', at: -1 },
+  { name: 'Passport', colour: '#1f6b57', at: 0 },
+  { name: 'Contract', colour: '#9a5a08', at: 1 },
+];
+---
+
+<div class="stage merged" data-stage="pdfjar">
+  {files.map(({ name, colour, at }) => <p style={`--colour:${colour};--at:${at}`}>{name}</p>)}
+  <strong>Merged, and it never left your browser</strong>
+</div>
+
+<script>
+  import { loop, stage, wait } from '../../scripts/stage';
+
+  const scene = stage('pdfjar');
+  loop(scene, async () => {
+    scene.classList.remove('merged');
+    await wait(1700);
+    scene.classList.add('merged');
+    await wait(3000);
+  });
+</script>
+
+<style>
+  .stage {
+    --spread: 208px;
+    height: 380px;
+    background: repeating-radial-gradient(circle at 50% 118%, transparent 0 33px, #fb923c 33px 34.5px) #f97316;
+  }
+  p {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 176px;
+    height: 232px;
+    margin: -128px 0 0 -88px;
+    padding: 20px;
+    border-radius: 13px;
+    background: #fffbf5;
+    color: #1d1c17;
+    font-size: 18px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    transform: translate(calc(var(--at) * var(--spread))) rotate(calc(var(--at) * 8deg));
+    box-shadow: 0 20px 40px rgb(100 35 0 / 0.42);
+    transition: transform 0.9s var(--ease);
+  }
+  .merged p {
+    transform: translate(calc(var(--at) * 7px), calc(var(--at) * -6px - 22px)) rotate(calc(var(--at) * 2deg));
+  }
+  p::before {
+    content: 'PDF';
+    display: block;
+    width: max-content;
+    margin-bottom: 13px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--colour);
+    color: #fff;
+    font-size: 13px;
+  }
+  p::after {
+    content: '';
+    display: block;
+    height: 92px;
+    margin-top: 15px;
+    background: repeating-linear-gradient(#e6ddcd 0 7px, transparent 7px 19px);
+  }
+  strong {
+    position: absolute;
+    bottom: 26px;
+    left: 50%;
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: #22241d;
+    color: #d6f27a;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(14px);
+    translate: -50% 0;
+    transition:
+      opacity 0.4s,
+      transform 0.5s var(--ease);
+  }
+  .merged strong {
+    opacity: 1;
+    transform: none;
+  }
+  @media (max-width: 720px) {
+    .stage {
+      --spread: 104px;
+    }
+    strong {
+      font-size: 0.875rem;
+    }
+  }
+</style>

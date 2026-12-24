@@ -1,0 +1,24 @@
+---
+import { littleThings } from '../data/little-things';
+import { past } from '../data/work';
+
+const everything = [...past, ...littleThings.flatMap(({ items }) => items)];
+---
+
+<p class="row">
+  Also around here: {everything.map((item, i) => <><a href={item.url}>{item.name}</a>{i < everything.length - 1 ? ', ' : '.'}</>)}
+</p>
+
+<style>
+  p {
+    padding: 22px var(--pad);
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.85;
+  }
+  a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

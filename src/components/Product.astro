@@ -1,0 +1,118 @@
+---
+/** One product: a compact row that opens into its scene. */
+import { Image } from 'astro:assets';
+import { icon } from '../data/icons';
+import type { Work, WorkId } from '../data/work';
+
+interface Props {
+  item: Work & { id: WorkId };
+  open?: boolean;
+}
+const { item, open = false } = Astro.props;
+---
+
+<details open={open}>
+  <summary>
+    <Image src={icon(item.id)} alt="" width={96} height={96} loading="eager" />
+    <span>
+      <strong>{item.name}</strong>
+      <small>{item.summary}</small>
+    </span>
+    <i aria-hidden="true"></i>
+  </summary>
+  <slot />
+  <div class="caption">
+    <div>
+      <h3>{item.headline}</h3>
+      <p>{item.body}</p>
+    </div>
+    <a class="button" href={item.url}>{item.cta}<span class="sr-only">: {item.name}</span></a>
+  </div>
+</details>
+
+<style>
+  details {
+    interpolate-size: allow-keywords;
+    border-bottom: 1px solid var(--line);
+  }
+  details:last-child {
+    border: 0;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.45s var(--ease),
+      content-visibility 0.45s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+  summary {
+    display: grid;
+    grid-template-columns: 46px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 14px var(--pad);
+    list-style: none;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    background: var(--quiet);
+  }
+  summary:focus-visible {
+    outline-offset: -3px;
+  }
+  summary img {
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+  }
+  strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 580;
+  }
+  small {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  i {
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    transition: rotate 0.3s;
+  }
+  [open] i {
+    rotate: 225deg;
+  }
+  .caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 28px;
+    padding: 22px var(--pad) 26px;
+  }
+  h3 {
+    font-size: clamp(1.3125rem, 2.9vw, 1.6875rem);
+    line-height: 1.16;
+  }
+  .caption p {
+    margin-top: 5px;
+    text-wrap: pretty;
+  }
+  @media (max-width: 720px) {
+    .caption {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+</style>

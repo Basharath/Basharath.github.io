@@ -1,0 +1,236 @@
+---
+import '@fontsource/hedvig-letters-serif/latin-400.css';
+
+const sentences = [
+  'Read it out loud once.',
+  'Cut the first line, you were only warming up.',
+  'Say the hard part kindly, but say it.',
+  'If it still sounds like you, it’s ready.',
+  'Then close the laptop and go outside.',
+];
+---
+
+<div class="stage" data-stage="copy-text-easily">
+  <article>
+    <h4>Before you hit send</h4>
+    <p>
+      {sentences.map((text) => <><span class="sentence" role="button" tabindex="0">{text}</span>{' '}</>)}
+    </p>
+  </article>
+  <ol aria-hidden="true"><li>{sentences[0]}</li><li>{sentences[1]}</li></ol>
+  <svg viewBox="0 0 34 40" aria-hidden="true">
+    <path d="M3 2v29l7.5-6.5L15.500 37l6-2.500-5-12H27z" fill="#231f2e" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"></path>
+  </svg>
+  <span class="sr-only" role="status"></span>
+</div>
+
+<script>
+  import { loop, stage, wait } from '../../scripts/stage';
+
+  const scene = stage('copy-text-easily');
+  const list = scene.querySelector('ol')!;
+  const cursor = scene.querySelector('svg')!;
+  const status = scene.querySelector('[role=status]')!;
+  const sentences = [...scene.querySelectorAll<HTMLElement>('.sentence')];
+  let visitor = false;
+  let next = 2;
+
+  function collect(sentence: HTMLElement) {
+    const text = sentence.textContent!;
+    for (const item of [...list.children]) if (item.textContent === text) item.remove();
+    const item = document.createElement('li');
+    item.textContent = text;
+    list.prepend(item);
+    while (list.children.length > 4) list.lastElementChild!.remove();
+    sentence.classList.add('hit');
+    setTimeout(() => sentence.classList.remove('hit'), 260);
+  }
+
+  /** A real copy, but only ever because the visitor asked for it. */
+  async function copy(sentence: HTMLElement) {
+    visitor = true;
+    collect(sentence);
+    try {
+      await navigator.clipboard.writeText(sentence.textContent!);
+      status.textContent = `Copied: ${sentence.textContent}`;
+    } catch {
+      status.textContent = 'Copying isn’t allowed in this browser';
+    }
+  }
+
+  for (const sentence of sentences) {
+    sentence.addEventListener('click', () => copy(sentence));
+    sentence.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      copy(sentence);
+    });
+  }
+  scene.addEventListener('pointerenter', () => (visitor = true));
+  scene.addEventListener('pointerleave', () => (visitor = false));
+
+  // Until someone takes over, the demo plays by itself. It never touches the clipboard.
+  loop(scene, async () => {
+    if (visitor) return wait(500);
+    const sentence = sentences[next];
+    next = (next + 1) % sentences.length;
+    const line = sentence.getClientRects()[0];
+    const box = scene.getBoundingClientRect();
+    cursor.style.transform = `translate(${line.left - box.left + Math.min(line.width * 0.6, 190)}px, ${line.top - box.top + line.height * 0.45}px)`;
+    await wait(820);
+    sentence.classList.add('on');
+    await wait(380);
+    if (!visitor) {
+      cursor.classList.add('tap');
+      collect(sentence);
+      await wait(300);
+      cursor.classList.remove('tap');
+    }
+    await wait(900);
+    sentence.classList.remove('on');
+  });
+</script>
+
+<style>
+  .stage {
+    background: #b4aadb linear-gradient(#c4bce4 2px, transparent 2px) 0 0/100% 34px;
+    color: #231f2e;
+  }
+  article {
+    position: absolute;
+    top: 46px;
+    left: 44px;
+    width: 492px;
+    height: 520px;
+    padding: 38px 42px;
+    border-radius: 16px;
+    background: #fdfbf8;
+    box-shadow: 0 30px 60px rgb(46 40 80 / 0.42);
+    rotate: -1.6deg;
+  }
+  h4 {
+    margin-bottom: 16px;
+    font: 400 38px/1.05 'Hedvig Letters Serif', serif;
+    letter-spacing: -0.03em;
+  }
+  article p {
+    font-size: 25.5px;
+    letter-spacing: -0.012em;
+    line-height: 1.56;
+  }
+  .sentence {
+    margin: 0 -3px;
+    padding: 2px 3px;
+    border-radius: 5px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+  .sentence:hover,
+  .sentence.on {
+    background: #f4d5c6;
+  }
+  .sentence.hit {
+    background: #e6a487;
+  }
+  .sentence:focus-visible {
+    outline-color: #574c8d;
+  }
+  ol {
+    position: absolute;
+    top: 74px;
+    right: 38px;
+    display: grid;
+    gap: 12px;
+    width: 288px;
+    counter-reset: clip;
+  }
+  ol :global(li) {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 11px;
+    padding: 14px 15px;
+    border-radius: 14px;
+    background: #2e2850;
+    color: #f5f2ff;
+    font-size: 0.9375rem;
+    line-height: 1.36;
+    box-shadow: 0 14px 30px rgb(46 40 80 / 0.35);
+    animation: land 0.55s var(--ease);
+  }
+  ol :global(li)::before {
+    content: counter(clip);
+    counter-increment: clip;
+    height: 26px;
+    border-radius: 7px;
+    background: #e6b8a2;
+    color: #2e1a12;
+    font-weight: 650;
+    font-size: 14px;
+    line-height: 26px;
+    text-align: center;
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: translate(-190px, 40px) rotate(-7deg) scale(0.86);
+    }
+  }
+  svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 34px;
+    transform: translate(300px, 620px);
+    filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.3));
+    pointer-events: none;
+    transition: transform 0.8s cubic-bezier(0.5, 0, 0.15, 1);
+  }
+  svg.tap {
+    animation: tap 0.28s;
+  }
+  @keyframes tap {
+    50% {
+      scale: 0.8;
+    }
+  }
+  @media (hover: hover) {
+    .stage:hover svg {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 720px) {
+    .stage {
+      height: 560px;
+    }
+    article {
+      top: 22px;
+      right: 16px;
+      left: 16px;
+      width: auto;
+      height: 322px;
+      padding: 24px;
+    }
+    h4 {
+      margin-bottom: 9px;
+      font-size: 28px;
+    }
+    article p {
+      font-size: 17.5px;
+    }
+    ol {
+      top: 364px;
+      right: 26px;
+      left: 26px;
+      gap: 8px;
+      width: auto;
+    }
+    ol :global(li) {
+      padding: 9px 12px;
+    }
+    ol :global(li:nth-child(n + 4)) {
+      display: none;
+    }
+  }
+</style>

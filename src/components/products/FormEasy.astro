@@ -1,0 +1,173 @@
+---
+const replies = [
+  ['Maya', 'Do you ship to Canada?'],
+  ['Tom', 'Love the new menu!'],
+  ['Aiko', 'Table for six on Friday?'],
+  ['Leo', 'The form works. Wow.'],
+  ['Nora', 'Can I bring my dog?'],
+];
+const [name, message] = replies[4];
+---
+
+<div class="stage" data-stage="formeasy" data-replies={JSON.stringify(replies)}>
+  <div class="form" aria-hidden="true">
+    <b>Say hello</b>
+    <p>{name}</p>
+    <p>{message}</p>
+    <span>Send</span>
+  </div>
+  <div class="sheet" aria-hidden="true">
+    <div><span>Name</span><span>Message</span></div>
+    {
+      replies.slice(0, 4).reverse().map((reply) => (
+        <div>
+          <span>{reply[0]}</span>
+          <span>{reply[1]}</span>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { loop, stage, wait } from '../../scripts/stage';
+
+  const scene = stage('formeasy');
+  const replies: [string, string][] = JSON.parse(scene.dataset.replies!);
+  const fields = [...scene.querySelectorAll('.form p')];
+  const send = scene.querySelector<HTMLElement>('.form span')!;
+  const sheet = scene.querySelector('.sheet')!;
+  let next = 4;
+
+  loop(scene, async () => {
+    const reply = replies[next];
+    next = (next + 1) % replies.length;
+    fields.forEach((field) => (field.textContent = ''));
+    for (const [i, field] of fields.entries()) {
+      for (const letter of reply[i]) {
+        field.textContent += letter;
+        await wait(i ? 38 : 70);
+      }
+    }
+    await wait(350);
+    send.style.scale = '0.95';
+    await wait(140);
+    send.style.scale = '1';
+
+    const row = document.createElement('div');
+    row.className = 'new';
+    for (const text of reply) {
+      const cell = document.createElement('span');
+      cell.textContent = text;
+      row.append(cell);
+    }
+    sheet.firstElementChild!.after(row);
+    while (sheet.children.length > 7) sheet.lastElementChild!.remove();
+    await wait(1900);
+  });
+</script>
+
+<style>
+  .stage {
+    height: 380px;
+    background:
+      linear-gradient(#1b7a47 1.5px, transparent 1.5px) 0 0/100% 40px,
+      linear-gradient(90deg, #1b7a47 1.5px, transparent 1.5px) 0 0/92px 100%,
+      #13693c;
+    color: #0f1f18;
+  }
+  .form {
+    position: absolute;
+    z-index: 2;
+    top: 58px;
+    left: 44px;
+    width: 276px;
+    padding: 24px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 26px 50px rgb(0 40 20 / 0.45);
+    rotate: -3deg;
+  }
+  .form b {
+    display: block;
+    margin-bottom: 13px;
+    font-size: 23px;
+    letter-spacing: -0.03em;
+  }
+  .form p {
+    height: 46px;
+    margin-bottom: 10px;
+    padding: 9px 13px;
+    overflow: hidden;
+    border: 1.5px solid #d4ddd6;
+    border-radius: 11px;
+    white-space: nowrap;
+  }
+  .form span {
+    display: block;
+    padding: 11px;
+    border-radius: 11px;
+    background: #158449;
+    color: #fff;
+    font-weight: 620;
+    text-align: center;
+    transition: scale 0.15s;
+  }
+  .sheet {
+    position: absolute;
+    top: 40px;
+    right: -20px;
+    left: 262px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 22px 44px rgb(0 40 20 / 0.35);
+  }
+  .sheet :global(div) {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: center;
+    gap: 12px;
+    height: 50px;
+    padding: 0 22px 0 82px;
+    overflow: hidden;
+    border-bottom: 1px solid #dfe6e0;
+    white-space: nowrap;
+  }
+  .sheet > div:first-child {
+    background: #d3f3e0;
+    font-weight: 640;
+  }
+  .sheet :global(.new) {
+    animation: arrive 1.8s;
+  }
+  @keyframes arrive {
+    0% {
+      height: 0;
+      background: #ffc53d;
+    }
+    40% {
+      height: 50px;
+      background: #ffc53d;
+    }
+  }
+  @media (max-width: 720px) {
+    .form {
+      top: 128px;
+      left: 14px;
+      width: 216px;
+      padding: 17px;
+    }
+    .form p {
+      font-size: 0.9375rem;
+    }
+    .sheet {
+      top: 22px;
+      left: 70px;
+      font-size: 0.875rem;
+    }
+    .sheet :global(div) {
+      padding-left: 16px;
+    }
+  }
+</style>

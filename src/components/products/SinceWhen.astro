@@ -1,0 +1,222 @@
+---
+import { Image } from 'astro:assets';
+import home from '../../assets/sincewhen/home.webp';
+import rhythm from '../../assets/sincewhen/rhythm.webp';
+import widgets from '../../assets/sincewhen/widgets.webp';
+
+/** Every ring is a habit going round at its own pace. */
+const rings = [
+  { radius: 150, seconds: 11, colour: '#f2a541' },
+  { radius: 232, seconds: 20, colour: '#e2735a' },
+  { radius: 314, seconds: 31, colour: '#5ddcc2' },
+  { radius: 396, seconds: 48, colour: '#ffd98a' },
+  { radius: 478, seconds: 75, colour: '#93b6d6' },
+  { radius: 560, seconds: 110, colour: '#f3ece1' },
+];
+const reminders = [
+  { emoji: '🛏️', name: 'Fresh sheets', since: '3 weeks ago. Hmm.' },
+  { emoji: '🪥', name: 'New toothbrush', since: '117 days ago' },
+  { emoji: '💇', name: 'Haircut', since: 'Expected today' },
+  { emoji: '🚗', name: 'Oil change', since: '4 months ago' },
+];
+---
+
+<div class="stage" data-stage="sincewhen">
+  <svg viewBox="0 0 1180 1180" aria-hidden="true">
+    {
+      rings.map(({ radius, seconds, colour }) => {
+        const length = 2 * Math.PI * radius;
+        return (
+          <>
+            <circle class="track" cx="590" cy="590" r={radius} />
+            <g style={`--time:${seconds}s;--from:-${seconds * 0.4}s`}>
+              <circle class="tail" cx="590" cy="590" r={radius} stroke={colour} stroke-dasharray={`${length * 0.17} ${length}`} />
+              <circle cx={590 + radius * Math.cos(1.068)} cy={590 + radius * Math.sin(1.068)} r="8" fill={colour} />
+            </g>
+          </>
+        );
+      })
+    }
+  </svg>
+  <div class="phones">
+    <Image src={rhythm} width={560} alt="SinceWhen showing on a calendar how often someone runs" />
+    <Image src={widgets} width={560} alt="SinceWhen widgets on an iPhone Home Screen" />
+    <Image src={home} width={560} alt="SinceWhen’s home screen, listing how long ago each thing happened" loading="eager" />
+  </div>
+  {
+    reminders.map(({ emoji, name, since }) => (
+      <p class="reminder">
+        <i aria-hidden="true">{emoji}</i>
+        <span>
+          <b>{name}</b>
+          {since}
+        </span>
+      </p>
+    ))
+  }
+</div>
+
+<script>
+  import { calm, stage } from '../../scripts/stage';
+
+  const scene = stage('sincewhen');
+  const front = scene.querySelector<HTMLElement>('.phones img:last-child')!;
+  if (!calm) {
+    scene.addEventListener('pointermove', (event) => {
+      const box = scene.getBoundingClientRect();
+      front.style.setProperty('--turn', `${((event.clientX - box.left) / box.width - 0.5) * 16}deg`);
+      front.style.setProperty('--tilt', `${((event.clientY - box.top) / box.height - 0.5) * -9}deg`);
+    });
+  }
+</script>
+
+<style>
+  .stage {
+    height: 560px;
+    background: radial-gradient(90% 80% at 50% 62%, #6f6fbe, #5f5faa 34%, #35356f 100%);
+  }
+  svg {
+    position: absolute;
+    top: 58%;
+    left: 50%;
+    width: 1180px;
+    height: 1180px;
+    translate: -50% -50%;
+  }
+  .track {
+    fill: none;
+    stroke: #e6e6f4;
+    stroke-opacity: 0.17;
+    stroke-width: 1.4;
+  }
+  .tail {
+    fill: none;
+    stroke-linecap: round;
+    stroke-opacity: 0.8;
+    stroke-width: 3;
+  }
+  g {
+    transform-origin: 590px 590px;
+    animation: turn var(--time) var(--from) linear infinite;
+  }
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .phones {
+    position: absolute;
+    inset: 0;
+    perspective: 1500px;
+    transform-style: preserve-3d;
+  }
+  img {
+    position: absolute;
+    top: 66px;
+    left: 50%;
+    width: 258px;
+    height: auto;
+    margin-left: -129px;
+    transform: translate3d(var(--x), 20px, -130px) rotateY(var(--turn)) rotateZ(var(--lean));
+    filter: drop-shadow(0 34px 30px rgb(14 14 45 / 0.55));
+    transition: transform 0.8s var(--ease);
+  }
+  img:nth-child(1) {
+    --x: -228px;
+    --turn: 26deg;
+    --lean: -3deg;
+  }
+  img:nth-child(2) {
+    --x: 228px;
+    --turn: -26deg;
+    --lean: 3deg;
+  }
+  img:nth-child(3) {
+    top: 46px;
+    transform: rotateX(var(--tilt, 0deg)) rotateY(var(--turn, 0deg));
+  }
+  .reminder {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 17px 10px 12px;
+    border-radius: 17px;
+    background: #fbf8f3;
+    color: #55557a;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    box-shadow: 0 14px 34px rgb(14 14 45 / 0.42);
+    animation: bob 5s ease-in-out infinite alternate;
+  }
+  .reminder i {
+    font-size: 27px;
+    font-style: normal;
+  }
+  .reminder b {
+    display: block;
+    color: #24244b;
+    font-weight: 640;
+  }
+  .reminder:nth-of-type(1) {
+    top: 62px;
+    left: 5%;
+  }
+  .reminder:nth-of-type(2) {
+    top: 128px;
+    right: 5%;
+    animation-delay: -2s;
+  }
+  .reminder:nth-of-type(3) {
+    bottom: 58px;
+    left: 7%;
+    animation-delay: -3s;
+  }
+  .reminder:nth-of-type(4) {
+    right: 6%;
+    bottom: 92px;
+    animation-delay: -1s;
+  }
+  @keyframes bob {
+    to {
+      translate: 0 -11px;
+    }
+  }
+  @media (hover: hover) {
+    .stage:hover img:nth-child(1) {
+      --x: -262px;
+      --turn: 18deg;
+      --lean: -5deg;
+    }
+    .stage:hover img:nth-child(2) {
+      --x: 262px;
+      --turn: -18deg;
+      --lean: 5deg;
+    }
+  }
+  @media (max-width: 720px) {
+    .stage {
+      height: 470px;
+    }
+    img {
+      width: 196px;
+      margin-left: -98px;
+    }
+    .stage img:nth-child(1) {
+      --x: -118px;
+    }
+    .stage img:nth-child(2) {
+      --x: 118px;
+    }
+    .reminder {
+      scale: 0.82;
+    }
+    .reminder:nth-of-type(1) {
+      top: 14px;
+    }
+    .reminder:nth-of-type(2),
+    .reminder:nth-of-type(3) {
+      display: none;
+    }
+  }
+</style>
