@@ -8,5 +8,5 @@ export const profile = {
     { name: 'X', url: 'https://x.com/wahVinci' },
   ],
   description:
-    'Basharath designs, builds and runs iPhone apps, Chrome extensions and web products, from the first sketch to the support inbox.',
+    'Basharath makes apps, Chrome extensions and web tools that take the tedious bits out of your day.',
 };

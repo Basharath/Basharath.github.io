@@ -1,8 +1,8 @@
-<a href="https://basharath.github.io"><img src="public/og.jpg" width="100%" alt="You have better things to do than remember, retype and search. I build apps for that. Beside it, a portrait of Basharath drawn in dots of light." /></a>
+<a href="https://basharath.github.io"><img src="public/og.jpg" width="100%" alt="If it wastes your time, I’ve probably built an app for it. Beside it, a portrait of Basharath drawn in dots of light." /></a>
 
 # Hi, I’m Basharath
 
-You have better things to do than remember, retype and search. I build apps for that. I design, build and run every one of them myself, from the first sketch to the support inbox: iPhone apps, Chrome extensions and web products.
+If it wastes your time, I’ve probably built an app for it. I make apps, Chrome extensions and web tools that take the tedious bits out of your day. I design them, build them, and answer when you write in.
 
 **[See the portfolio](https://basharath.github.io)** · **[Take the night walk](https://basharath.github.io/night/)** · **[DevApt, home of my products](https://devapt.com)** · **[Say hello](mailto:basharath@devapt.com)**
 
